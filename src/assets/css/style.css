@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+    --color-purple-900: #4c1d95;
+    --color-purple-700: #6d28d9;
+    --color-purple-400: #a78bfa;
+}
+
+button {
+    cursor: pointer;
+}
