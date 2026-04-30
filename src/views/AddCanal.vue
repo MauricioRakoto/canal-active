@@ -1,13 +1,14 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, computed } from 'vue'
 import axios from 'axios'
 
 // --- ÉTATS DU COMPOSANT ---
-const isManual = ref(false)     // Basculer entre Auto et Manuel
-const isLoading = ref(false)    // État de chargement pendant l'envoi
-const showModal = ref(false)    // Affichage du modal de succès
+const isManual = ref(false)
+const isLoading = ref(false)
+const showModal = ref(false)
+const isDstv = ref(false) // État pour le bouton DSTV
 
-// --- MODÈLE DE DONNÉES (Les 6 champs + activation) ---
+// --- MODÈLE DE DONNÉES ---
 const formData = reactive({
   nom: '',
   prenom: '',
@@ -15,24 +16,48 @@ const formData = reactive({
   option: 'Abonnement',
   dateFin: '',
   montant: 0,
-  before: 'Access',
-  after: 'Evasion',
+  before: '',
+  after: 'Access',
   dateActivation: '',
   heureActivation: ''
+})
+
+// --- CALCUL DYNAMIQUE DU PRIX (BASE + DSTV) ---
+const netAPayer = computed(() => {
+  const tarifsBase = {
+    'Access': 36000,
+    'Evasion': 60000,
+    'Access +': 80000,
+    'Tout Canal': 130000
+  }
+
+  const fraisDstv = {
+    'Access': 3000,
+    'Evasion': 25000,
+    'Access +': 15000,
+    'Tout Canal': 15000
+  }
+
+  const base = tarifsBase[formData.after] || 0
+  const supplement = isDstv.value ? (fraisDstv[formData.after] || 0) : 0
+
+  const total = base + supplement
+  formData.montant = total // Mise à jour pour l'envoi Express
+  return total
 })
 
 // --- LOGIQUE D'ENVOI VERS EXPRESS ---
 const submitForm = async () => {
   isLoading.value = true
   try {
-    // Appel à l'API Express MVC
     const response = await axios.post('http://localhost:5000/api/activations', {
       ...formData,
-      isManual: isManual.value
+      isManual: isManual.value,
+      dstvEnabled: isDstv.value // Information optionnelle pour le backend
     })
 
     if (response.data.success) {
-      showModal.value = true // Déclenche l'apparition du modal "Terminé"
+      showModal.value = true
       resetForm()
     }
   } catch (error) {
@@ -42,143 +67,167 @@ const submitForm = async () => {
   }
 }
 
-// --- RÉINITIALISATION DU FORMULAIRE ---
+// --- RÉINITIALISATION ---
 const resetForm = () => {
   formData.nom = ''
   formData.prenom = ''
   formData.tel = ''
-  formData.option = ''
   formData.dateFin = ''
-  formData.montant = 0
   formData.dateActivation = ''
   formData.heureActivation = ''
+  isDstv.value = false // On reset aussi le bouton DSTV
 }
 </script>
 
 <template>
   <div class="max-w-2xl mx-auto p-4">
-    <div class="bg-white p-8 rounded-3xl shadow-2xl border border-purple-100 relative overflow-hidden">
-      <div class="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-full -mr-16 -mt-16"></div>
+    <div class="bg-white p-8 rounded-[2.5rem] shadow-2xl border border-purple-100 relative overflow-hidden">
 
-      <h2 class="text-3xl font-black text-purple-900 mb-8 flex items-center gap-3">
-        <i class="fa-solid fa-circle-plus text-purple-600"></i>
+      <!-- Titre -->
+      <h2 class="text-3xl font-black text-purple-950 mb-8 flex items-center gap-3 italic">
+        <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600">
+          <i class="fa-solid fa-plus"></i>
+        </div>
         Nouvelle Activation
       </h2>
 
-      <div class="flex p-1 bg-purple-50 rounded-2xl mb-8">
+      <!-- Sélecteur de mode (Auto/Manuel) -->
+      <div class="flex p-1.5 bg-purple-50 rounded-2xl mb-8 border border-purple-100">
         <button @click="isManual = false" type="button"
-                :class="!isManual ? 'bg-purple-700 text-white shadow-md' : 'text-purple-700 hover:bg-purple-100'"
-                class="flex-1 py-3 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-bolt-lightning"></i> Automatique
+                :class="!isManual ? 'bg-purple-700 text-white shadow-lg' : 'text-purple-700 hover:bg-purple-100'"
+                class="flex-1 py-3 rounded-xl font-black transition-all duration-300 uppercase text-xs tracking-widest">
+          <i class="fa-solid fa-bolt-lightning mr-2"></i> Auto
         </button>
         <button @click="isManual = true" type="button"
-                :class="isManual ? 'bg-purple-700 text-white shadow-md' : 'text-purple-700 hover:bg-purple-100'"
-                class="flex-1 py-3 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-clock"></i> Manuel
+                :class="isManual ? 'bg-purple-700 text-white shadow-lg' : 'text-purple-700 hover:bg-purple-100'"
+                class="flex-1 py-3 rounded-xl font-black transition-all duration-300 uppercase text-xs tracking-widest">
+          <i class="fa-solid fa-clock mr-2"></i> Manuel
         </button>
       </div>
 
       <form @submit.prevent="submitForm" class="space-y-6">
+        <!-- Nom & Prénom -->
         <div class="grid grid-cols-2 gap-4">
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-purple-700 uppercase ml-2 mb-1">Nom</label>
-            <input v-model="formData.nom" type="text" class="p-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-purple-500 outline-none transition-all" placeholder="Ex: RAKOTO" required />
+            <label class="text-[10px] font-black text-purple-500 uppercase tracking-widest ml-2 mb-1">Nom</label>
+            <input v-model="formData.nom" type="text" class="p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 focus:bg-white outline-none transition-all font-bold" required />
           </div>
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-purple-700 uppercase ml-2 mb-1">Prénom</label>
-            <input v-model="formData.prenom" type="text" class="p-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-purple-500 outline-none transition-all" placeholder="Ex: Jean" required />
+            <label class="text-[10px] font-black text-purple-500 uppercase tracking-widest ml-2 mb-1">Prénom</label>
+            <input v-model="formData.prenom" type="text" class="p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 focus:bg-white outline-none transition-all font-bold" required />
           </div>
         </div>
 
-        <div class="flex flex-col">
-          <label class="text-xs font-bold text-purple-700 uppercase ml-2 mb-1">Téléphone</label>
-          <div class="relative">
-            <i class="fa-solid fa-phone absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-            <input v-model="formData.tel" type="tel" class="w-full p-4 pl-12 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-purple-500 outline-none transition-all" placeholder="03x xx xxx xx" required />
+        <!-- Téléphone & Type -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col">
+            <label class="text-[10px] font-black text-purple-500 uppercase tracking-widest ml-2 mb-1">Téléphone</label>
+            <input v-model="formData.tel" type="tel" class="p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 outline-none font-bold" required />
+          </div>
+          <div class="flex flex-col">
+            <label class="text-[10px] font-black text-purple-500 uppercase tracking-widest ml-2 mb-1">Type Action</label>
+            <select v-model="formData.option" class="p-4 bg-gray-50 border-2 border-transparent rounded-2xl outline-none font-bold">
+              <option>Abonnement</option>
+              <option>Réabonnement</option>
+              <option>Vente</option>
+            </select>
           </div>
         </div>
 
-        <div class="flex flex-col">
-          <label class="text-xs font-bold text-purple-700 uppercase ml-2 mb-1">Option</label>
-          <select v-model="formData.option" class="p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none">
-            <option>Abonnement</option>
-            <option>Vente</option>
-            <option>Modification</option>
-          </select>
-        </div>
-
+        <!-- Mode Manuel -->
         <transition name="fade">
-          <div v-if="isManual" class="grid grid-cols-2 gap-4 p-5 bg-purple-50 rounded-2xl border-2 border-dashed border-purple-200">
+          <div v-if="isManual" class="grid grid-cols-2 gap-4 p-5 bg-blue-50 rounded-2xl border-2 border-dashed border-blue-200">
             <div class="flex flex-col">
-              <label class="text-xs font-bold text-purple-900 mb-1">Date Activation</label>
-              <input v-model="formData.dateActivation" type="date" class="p-3 bg-white border border-purple-100 rounded-xl" required />
+              <label class="text-[10px] font-black text-blue-600 uppercase mb-1">Date</label>
+              <input v-model="formData.dateActivation" type="date" class="p-3 bg-white rounded-xl border-none font-bold" required />
             </div>
             <div class="flex flex-col">
-              <label class="text-xs font-bold text-purple-900 mb-1">Heure Precise</label>
-              <input v-model="formData.heureActivation" type="time" class="p-3 bg-white border border-purple-100 rounded-xl" required />
+              <label class="text-[10px] font-black text-blue-600 uppercase mb-1">Heure</label>
+              <input v-model="formData.heureActivation" type="time" class="p-3 bg-white rounded-xl border-none font-bold" required />
             </div>
           </div>
         </transition>
 
+        <!-- Canal Avant / Après -->
         <div class="grid grid-cols-2 gap-4">
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-purple-700 uppercase ml-2 mb-1">Fin Abonnement</label>
-            <input v-model="formData.dateFin" type="date" class="p-4 bg-gray-50 border border-gray-100 rounded-2xl" required />
-          </div>
-          <div class="flex flex-col">
-            <label class="text-xs font-bold text-purple-700 uppercase ml-2 mb-1">Montant (Ar)</label>
-            <input v-model.number="formData.montant" type="number" class="p-4 bg-gray-50 border border-gray-100 rounded-2xl" placeholder="0" required />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4">
-          <div class="flex flex-col">
-            <label class="text-xs font-bold text-purple-700 uppercase ml-2 mb-1">Ancien Canal</label>
-            <select v-model="formData.before" class="p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none">
-              <option></option>
+            <label class="text-[10px] font-black text-purple-500 uppercase tracking-widest ml-2 mb-1">Ancien Canal</label>
+            <select v-model="formData.before" class="p-4 bg-gray-50 rounded-2xl outline-none font-bold">
+              <option value="">Aucun</option>
               <option>Access</option>
+              <option>Access +</option>
               <option>Evasion</option>
               <option>Tout Canal</option>
             </select>
           </div>
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-purple-700 uppercase ml-2 mb-1">Canal Utilisé</label>
-            <select v-model="formData.after" class="p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none">
+            <label class="text-[10px] font-black text-purple-500 uppercase tracking-widest ml-2 mb-1">Nouveau Canal</label>
+            <select v-model="formData.after" class="p-4 bg-purple-100 border-2 border-purple-200 rounded-2xl outline-none font-black text-purple-900">
               <option>Access</option>
+              <option>Access +</option>
               <option>Evasion</option>
               <option>Tout Canal</option>
             </select>
           </div>
         </div>
 
+        <!-- OPTIONS SUPPLÉMENTAIRES (DSTV) -->
+        <div class="flex flex-col">
+          <label class="text-[10px] font-black text-purple-500 uppercase tracking-widest ml-2 mb-1">Services</label>
+          <button type="button"
+                  @click="isDstv = !isDstv"
+                  :class="isDstv ? 'bg-blue-600 text-white shadow-xl scale-[1.02]' : 'bg-gray-100 text-gray-500'"
+                  class="w-full p-4 rounded-2xl font-black transition-all duration-300 flex items-center justify-center gap-3 border-2 border-transparent">
+            <i class="fa-solid fa-satellite-dish"></i>
+            DSTV
+            <span v-if="isDstv" class="bg-white/20 px-2 py-0.5 rounded-lg text-[10px]">ACTIF</span>
+          </button>
+        </div>
+
+        <!-- FIN ABONNEMENT -->
+        <div class="flex flex-col">
+          <label class="text-[10px] font-black text-purple-500 uppercase tracking-widest ml-2 mb-1">Fin Abonnement</label>
+          <input v-model="formData.dateFin" type="date" class="p-4 bg-gray-50 rounded-2xl font-bold" required />
+        </div>
+
+        <!-- AFFICHAGE DU PRIX CALCULÉ -->
+        <div class="bg-gradient-to-br from-purple-900 to-purple-800 p-6 rounded-[2rem] shadow-xl relative overflow-hidden group">
+          <div class="absolute right-0 top-0 opacity-10 transform translate-x-4 -translate-y-4 group-hover:rotate-12 transition-transform duration-700">
+            <i class="fa-solid fa-money-bill-trend-up text-8xl"></i>
+          </div>
+          <label class="text-[10px] font-black text-purple-300 uppercase tracking-widest mb-1 block">Net à payer</label>
+          <div class="flex items-baseline gap-2">
+            <span class="text-4xl font-black text-white tracking-tighter">{{ netAPayer.toLocaleString() }}</span>
+            <span class="text-purple-300 font-bold uppercase">Ar</span>
+          </div>
+          <p v-if="isDstv" class="text-[10px] text-blue-300 mt-2 font-bold italic animate-pulse">
+            * Inclut les frais DSTV pour {{ formData.after }}
+          </p>
+        </div>
+
+        <!-- Bouton Submit -->
         <button type="submit" :disabled="isLoading"
-                class="w-full py-5 bg-purple-700 hover:bg-purple-900 text-white font-black text-lg rounded-2xl shadow-xl shadow-purple-200 transition-all duration-300 transform active:scale-95 disabled:bg-gray-300">
-          <span v-if="!isLoading">ENREGISTRER L'ACTIVATION</span>
-          <span v-else><i class="fa-solid fa-spinner animate-spin"></i> Traitement...</span>
+                class="w-full py-5 bg-purple-700 hover:bg-purple-600 text-white font-black text-lg rounded-[2rem] shadow-2xl transition-all active:scale-95 disabled:bg-gray-200">
+          <span v-if="!isLoading" class="flex items-center justify-center gap-3">
+            ENREGISTRER L'ACTIVATION
+          </span>
+          <i v-else class="fa-solid fa-circle-notch animate-spin text-2xl"></i>
         </button>
       </form>
     </div>
 
+    <!-- MODAL DE SUCCÈS -->
     <transition name="modal">
-      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-purple-900/40 backdrop-blur-md">
-        <div class="bg-white rounded-[40px] p-10 max-w-sm w-full shadow-2xl text-center relative overflow-hidden">
-          <div class="absolute -top-10 -left-10 w-32 h-32 bg-green-50 rounded-full"></div>
-
-          <div class="relative">
-            <div class="mx-auto flex items-center justify-center h-24 w-24 rounded-full bg-green-100 mb-6">
-              <i class="fa-solid fa-check text-4xl text-green-600"></i>
-            </div>
-
-            <h3 class="text-3xl font-black text-purple-900 mb-2">Terminé !</h3>
-            <p class="text-gray-500 font-medium mb-8 leading-relaxed">
-              L'activation pour <strong>{{ formData.nom }}</strong> a été enregistrée avec succès.
-            </p>
-
-            <button @click="showModal = false"
-                    class="w-full py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-2xl transition duration-300 shadow-lg shadow-green-100">
-              D'accord
-            </button>
+      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-purple-950/60 backdrop-blur-md">
+        <div class="bg-white rounded-[3rem] p-10 max-w-sm w-full shadow-2xl text-center">
+          <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fa-solid fa-check text-4xl"></i>
           </div>
+          <h3 class="text-2xl font-black text-purple-900 mb-2">Succès !</h3>
+          <p class="text-gray-500 mb-8 font-medium">L'abonnement a été archivé.</p>
+          <button @click="showModal = false" class="w-full py-4 bg-purple-900 text-white font-black rounded-2xl hover:bg-black transition-all">
+            OK
+          </button>
         </div>
       </div>
     </transition>
@@ -186,21 +235,8 @@ const resetForm = () => {
 </template>
 
 <style scoped>
-/* Animations pour le Modal */
-.modal-enter-active, .modal-leave-active {
-  transition: opacity 0.4s ease, transform 0.4s ease;
-}
-.modal-enter-from, .modal-leave-to {
-  opacity: 0;
-  transform: scale(0.9);
-}
-
-/* Animation pour les champs manuels */
-.fade-enter-active, .fade-leave-active {
-  transition: all 0.3s ease;
-}
-.fade-enter-from, .fade-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
-}
+.modal-enter-active, .modal-leave-active { transition: all 0.4s ease; }
+.modal-enter-from, .modal-leave-to { opacity: 0; transform: scale(0.9); }
+.fade-enter-active, .fade-leave-active { transition: all 0.3s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(-10px); }
 </style>
