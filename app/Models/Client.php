@@ -23,8 +23,7 @@ class Client extends Model
     ];
 
     protected $casts = [
-        'before'       => 'date',
-        'after'        => 'date',
+        // 👇 before et after supprimés — ce sont des strings pas des dates !
         'date_fin'     => 'date',
         'date_expirer' => 'date',
         'heure_active' => 'string',

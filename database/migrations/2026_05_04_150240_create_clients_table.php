@@ -15,8 +15,8 @@ return new class extends Migration
             $table->string('tel', 50)->nullable();
             $table->string('type', 50)->nullable();
             $table->time('heure_active')->nullable();
-            $table->date('before')->nullable();
-            $table->date('after')->nullable();
+            $table->string('periode_before', 50)->nullable();
+            $table->string('periode_after', 50)->nullable();
             $table->date('date_fin')->nullable();
             $table->date('date_expirer')->nullable();
             $table->timestamps();
