@@ -115,217 +115,201 @@ const handleDelete = async (id) => {
   }
 }
 
+
+// --- FORMATAGE DE DATE ---
+const formatDate = (dateString) => {
+  if (!dateString) return '---'
+  const date = new Date(dateString)
+  if (isNaN(date)) return dateString // Sécurité si le format est déjà différent
+  return date.toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  })
+}
+
 const printList = () => window.print()
 
 onMounted(fetchClients)
 </script>
 
 <template>
-  <div class="max-w-6xl mx-auto">
+  <div  class="max-w-6xl mx-auto p-4 mb-10">
+    <div style="margin-bottom: 20px" class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 print:hidden">
+    <div >
+      <h1 style="margin-bottom: 10px" class="text-4xl font-black text-black italic uppercase tracking-tighter flex items-center gap-3">
+        <span class="w-1.5 h-8 bg-black"></span>
+        Liste des Clients
+      </h1>
+      <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mt-2">
+        {{ filteredClients.length }} Enregistrement(s) au total
+      </p>
+    </div>
 
-    <!-- HEADER -->
-    <div class="bg-white p-6 rounded-[2rem] shadow-xl mb-6 flex flex-col md:flex-row justify-between items-center gap-4 print:hidden">
-      <div>
-        <h1 class="text-2xl font-black text-purple-950 italic">LISTE DES CLIENTS</h1>
-        <p class="text-[10px] font-bold text-purple-400 uppercase tracking-widest">
-          {{ filteredClients.length }} client(s) trouvé(s)
-        </p>
+    <div class="flex flex-wrap gap-3">
+      <div class="flex flex-col">
+        <input v-model="searchQuery" type="text" placeholder="Nom, Tel..."
+               class="p-3 bg-gray-50 border border-gray-200 rounded-lg outline-none font-bold text-sm focus:border-black transition-all w-48" />
       </div>
-
-      <div class="flex flex-wrap gap-2">
-        <!-- Recherche texte -->
-        <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Rechercher..."
-            class="p-3 bg-gray-100 rounded-2xl outline-none font-bold text-sm focus:ring-2 ring-purple-300"
-        />
-        <!-- Filtre par date -->
-        <input
-            v-model="searchDate"
-            type="date"
-            class="p-3 bg-gray-100 rounded-2xl outline-none font-bold text-sm"
-        />
-        <!-- Imprimer -->
+      <div class="flex flex-col">
+        <input v-model="searchDate" type="date"
+               class="p-3 bg-gray-50 border border-gray-200 rounded-lg outline-none font-bold text-sm focus:border-black" />
+      </div>
+      <div class="flex items-end gap-2">
         <button @click="printList"
-                class="p-3 bg-purple-950 text-white rounded-2xl hover:bg-purple-800 transition-all">
-          <i class="fa-solid fa-print"></i>
+                class="p-3 bg-gray-50 border border-gray-200 rounded-lg outline-none font-bold text-sm focus:border-black">
+          <i class="fa-solid fa-print">Imprimer</i>
         </button>
-        <!-- Ajouter -->
         <button @click="router.push('/new')"
-                class="p-3 bg-green-600 text-white rounded-2xl hover:bg-green-500 transition-all font-black text-sm px-5">
+                class="p-3.5 bg-black text-white rounded-lg hover:bg-gray-900 transition-all font-black text-[10px] uppercase tracking-widest px-6 shadow-lg">
           <i class="fa-solid fa-plus mr-2"></i>Nouveau
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- TABLEAU -->
-    <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-purple-50">
+    <div style="margin-bottom: 10px" class="bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-100">
       <div class="overflow-x-auto">
-        <table class="w-full text-left">
+        <table class="w-full text-left border-collapse">
           <thead>
-          <tr class="bg-purple-950 text-white text-[10px] font-black uppercase tracking-widest">
-            <th class="p-5 text-center w-16">ID</th>
-            <th class="p-5">Client</th>
-            <th class="p-5">Téléphone</th>
-            <th class="p-5">Type</th>
-            <th class="p-5">Période</th>
-            <th class="p-5">Expiration</th>
-            <th class="p-5 text-center">Statut</th>
-            <th class="p-5 text-center print:hidden">Actions</th>
+          <tr class="bg-black text-white text-[10px] font-black uppercase tracking-[0.2em]">
+            <th class="p-6 text-center w-20">ID</th>
+            <th class="p-6">Identité Client</th>
+            <th class="p-6">Contact</th>
+            <th class="p-6">Type</th>
+            <th class="p-6">Flux Offre</th>
+            <th class="p-6">Échéance</th>
+            <th class="p-6 text-center">État</th>
+            <th class="p-6 text-center print:hidden">Gestion</th>
           </tr>
           </thead>
-
           <tbody class="divide-y divide-gray-100">
 
-          <!-- CHARGEMENT -->
           <tr v-if="isLoading">
-            <td colspan="8" class="p-20 text-center text-purple-300 font-bold animate-pulse">
-              Chargement des données...
+            <td colspan="8" class="p-24 text-center">
+              <div class="flex flex-col items-center gap-4">
+                <i class="fa-solid fa-circle-notch animate-spin text-4xl text-black"></i>
+                <span class="text-[10px] font-black text-black uppercase tracking-widest">Synchronisation...</span>
+              </div>
             </td>
           </tr>
 
-          <!-- DONNÉES -->
-          <tr
-              v-else
-              v-for="item in filteredClients"
-              :key="item.client_id"
-              class="hover:bg-purple-50/50 transition-all"
-          >
-            <!-- ID -->
-            <td class="p-5 text-center font-bold text-gray-400">#{{ item.client_id }}</td>
+          <tr v-else v-for="item in filteredClients" :key="item.client_id"
+              class="hover:bg-gray-50 transition-all group">
 
-            <!-- Client -->
-            <td class="p-5">
-              <div class="font-black text-purple-950 uppercase text-sm">
+            <td class="p-6 text-center font-black text-gray-300 group-hover:text-black">#{{ item.client_id }}</td>
+
+            <td class="p-6">
+              <div class="font-black text-black uppercase text-sm tracking-tight">
                 {{ item.nom_client }} {{ item.prenom_client }}
               </div>
-              <div class="text-[10px] text-gray-400 font-bold">
-                {{ item.heure_active ? item.heure_active.substring(0, 5) : '--:--' }}
+              <div class="text-[9px] text-gray-400 font-black uppercase mt-1">
+                Activé à : {{ item.heure_active ? item.heure_active.substring(0, 5) : '--:--' }}
               </div>
             </td>
 
-            <!-- Téléphone -->
-            <td class="p-5 text-sm font-bold text-gray-600">{{ item.tel || '---' }}</td>
+            <td class="p-6 text-sm font-black text-black italic">{{ item.tel || '---' }}</td>
 
-            <!-- Type -->
-            <td class="p-5">
-                <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-[10px] font-black uppercase border border-purple-200">
+            <td class="p-6">
+                <span class="px-3 py-1.5 bg-gray-100 text-black rounded text-[9px] font-black uppercase border border-gray-200">
                   {{ item.type || '---' }}
                 </span>
             </td>
 
-            <!-- Période before → after -->
-            <td class="p-5">
-              <div class="flex items-center gap-2">
-                  <span class="text-[10px] text-gray-400 font-bold line-through">
-                    {{ item.before || '---' }}
-                  </span>
-                <i class="fa-solid fa-arrow-right text-[10px] text-purple-300"></i>
-                <span class="text-sm font-black text-purple-800 uppercase">
+            <td class="p-6">
+              <div class="flex items-center gap-3">
+
+                <i class="fa-solid fa-chevron-right text-[10px] text-black"></i>
+                <span class="text-xs font-black text-black uppercase tracking-tighter bg-gray-100 px-2 py-1 rounded">
                     {{ item.after || '---' }}
                   </span>
               </div>
             </td>
 
-            <!-- Date expiration -->
-            <td class="p-5 text-sm font-bold text-gray-600">
-              {{ item.date_expirer || '---' }}
+            <td class="p-6 text-sm font-black text-black">
+              {{ formatDate(item.date_expirer) }}
             </td>
 
-            <!-- Statut -->
-            <td class="p-5 text-center">
-                <span
-                    v-if="getStatut(item.date_expirer) === 'actif'"
-                    class="px-3 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-black uppercase border border-green-200"
-                >
+            <td class="p-6 text-center">
+                <span v-if="getStatut(item.date_expirer) === 'actif'"
+                      class="px-4 py-1.5 bg-black text-white rounded-full text-[9px] font-black uppercase tracking-widest">
                   Actif
                 </span>
-              <span
-                  v-else-if="getStatut(item.date_expirer) === 'expiré'"
-                  class="px-3 py-1 bg-red-50 text-red-500 rounded-full text-[10px] font-black uppercase border border-red-200"
-              >
-                  Expiré
-                </span>
               <span v-else
-                    class="px-3 py-1 bg-gray-50 text-gray-400 rounded-full text-[10px] font-black uppercase border border-gray-200"
-              >
-                  Inconnu
+                    class="px-4 py-1.5 bg-white text-gray-300 border border-gray-200 rounded-full text-[9px] font-black uppercase tracking-widest">
+                  Expiré
                 </span>
             </td>
 
-            <!-- Actions -->
-            <td class="p-5 print:hidden">
-              <div class="flex justify-center gap-2">
-                <button @click="openEditModal(item)"
-                        class="p-2 text-blue-600 bg-blue-50 rounded-xl hover:bg-blue-600 hover:text-white transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                  </svg>
-                </button>
-                <button @click="handleDelete(item.client_id)"
-                        class="p-2 text-rose-600 bg-rose-50 rounded-xl hover:bg-rose-600 hover:text-white transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
+            <td class="p-6 print:hidden">
+              <div class="flex justify-center gap-3">
+                <div class="flex justify-center gap-2">
+
+                  <button @click="openEditModal(item)"
+
+                          class="p-2 text-blue-600 bg-blue-50 rounded-xl hover:bg-blue-600 hover:text-white transition-all">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+
+                    </svg>
+
+                  </button>
+
+                  <button @click="handleDelete(item.client_id)"
+
+                          class="p-2 text-rose-600 bg-rose-50 rounded-xl hover:bg-rose-600 hover:text-white transition-all">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+
+                    </svg>
+
+                  </button>
+
+                </div>
               </div>
             </td>
           </tr>
-
           </tbody>
         </table>
       </div>
-
-      <!-- VIDE -->
-      <div v-if="filteredClients.length === 0 && !isLoading"
-           class="p-20 text-center">
-        <div class="flex flex-col items-center opacity-20">
-          <i class="fa-solid fa-box-open text-6xl mb-4 text-purple-900"></i>
-          <p class="font-black uppercase tracking-widest text-xs">Aucun client trouvé</p>
-        </div>
-      </div>
     </div>
 
-    <!-- MODAL ÉDITION -->
     <div v-if="showEditModal"
-         class="fixed inset-0 z-50 flex items-center justify-center bg-purple-950/60 backdrop-blur-sm p-4">
-      <div class="bg-white rounded-[2.5rem] p-8 max-w-lg w-full shadow-2xl">
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+      <div class="bg-white rounded-xl p-10 max-w-lg w-full shadow-2xl border border-gray-200">
 
-        <h3 class="text-xl font-black text-purple-900 mb-6 flex items-center gap-3">
-          <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">
-            <i class="fa-solid fa-pen"></i>
-          </div>
-          Modifier le client
+        <h3 class="text-3xl font-black text-black mb-8 flex items-center gap-4 italic uppercase tracking-tighter">
+          <span class="w-1.5 h-6 bg-black"></span>
+          Édition Client
         </h3>
 
-        <div class="space-y-4">
-
-          <!-- Nom / Prénom -->
-          <div class="grid grid-cols-2 gap-4">
+        <div class="space-y-6">
+          <div class="grid grid-cols-2 gap-6">
             <div class="flex flex-col">
-              <label class="text-[10px] font-black text-purple-500 uppercase mb-1">Nom</label>
+              <label class="text-[11px] font-black text-black uppercase tracking-widest mb-2">Nom de famille</label>
               <input v-model="editFormData.nom_client" type="text"
-                     class="p-3 bg-gray-50 rounded-2xl outline-none font-bold focus:ring-2 ring-purple-200" />
+                     class="p-4 bg-white border-2 border-gray-100 rounded-lg focus:border-black outline-none font-black text-black uppercase text-sm transition-all" />
             </div>
             <div class="flex flex-col">
-              <label class="text-[10px] font-black text-purple-500 uppercase mb-1">Prénom</label>
+              <label class="text-[11px] font-black text-black uppercase tracking-widest mb-2">Prénom</label>
               <input v-model="editFormData.prenom_client" type="text"
-                     class="p-3 bg-gray-50 rounded-2xl outline-none font-bold focus:ring-2 ring-purple-200" />
+                     class="p-4 bg-white border-2 border-gray-100 rounded-lg focus:border-black outline-none font-black text-black uppercase text-sm transition-all" />
             </div>
           </div>
 
-          <!-- Téléphone / Type -->
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-2 gap-6">
             <div class="flex flex-col">
-              <label class="text-[10px] font-black text-purple-500 uppercase mb-1">Téléphone</label>
+              <label class="text-[11px] font-black text-black uppercase tracking-widest mb-2">Téléphone</label>
               <input v-model="editFormData.tel" type="tel"
-                     class="p-3 bg-gray-50 rounded-2xl outline-none font-bold focus:ring-2 ring-purple-200" />
+                     class="p-4 bg-white border-2 border-gray-100 rounded-lg focus:border-black outline-none font-black text-black text-sm transition-all" />
             </div>
             <div class="flex flex-col">
-              <label class="text-[10px] font-black text-purple-500 uppercase mb-1">Type</label>
-              <select v-model="editFormData.type"
-                      class="p-3 bg-gray-50 rounded-2xl outline-none font-bold">
+              <label class="text-[11px] font-black text-black uppercase tracking-widest mb-2">Type Action</label>
+              <select v-model="editFormData.type" class="p-4 bg-white border-2 border-gray-100 rounded-lg outline-none font-black text-black text-sm uppercase">
                 <option>Abonnement</option>
                 <option>Réabonnement</option>
                 <option>Vente</option>
@@ -333,12 +317,10 @@ onMounted(fetchClients)
             </div>
           </div>
 
-          <!-- Before / After -->
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-2 gap-6">
             <div class="flex flex-col">
-              <label class="text-[10px] font-black text-purple-500 uppercase mb-1">Before</label>
-              <select v-model="editFormData.before"
-                      class="p-3 bg-gray-50 rounded-2xl outline-none font-bold">
+              <label class="text-[11px] font-black text-black uppercase tracking-widest mb-2">Ancienne Offre</label>
+              <select v-model="editFormData.before" class="p-4 bg-gray-50 border border-gray-200 rounded-lg outline-none font-black text-black text-sm">
                 <option value="">Aucun</option>
                 <option>Access</option>
                 <option>Access +</option>
@@ -347,9 +329,9 @@ onMounted(fetchClients)
               </select>
             </div>
             <div class="flex flex-col">
-              <label class="text-[10px] font-black text-purple-500 uppercase mb-1">After</label>
+              <label class="text-[11px] font-black text-black uppercase tracking-widest mb-2">Nouvelle Offre</label>
               <select v-model="editFormData.after"
-                      class="p-3 bg-purple-50 rounded-2xl outline-none font-bold text-purple-900">
+                      class="p-4 bg-black text-white rounded-lg outline-none font-black text-sm uppercase tracking-widest">
                 <option>Access</option>
                 <option>Access +</option>
                 <option>Evasion</option>
@@ -358,37 +340,31 @@ onMounted(fetchClients)
             </div>
           </div>
 
-          <!-- Date fin / Date expiration -->
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-2 gap-6">
             <div class="flex flex-col">
-              <label class="text-[10px] font-black text-purple-500 uppercase mb-1">Date fin</label>
+              <label class="text-[11px] font-black text-black uppercase tracking-widest mb-2">Date Fin</label>
               <input v-model="editFormData.date_fin" type="date"
-                     class="p-3 bg-gray-50 rounded-2xl outline-none font-bold" />
+                     class="p-4 bg-white border-2 border-gray-100 rounded-lg outline-none font-black text-black" />
             </div>
             <div class="flex flex-col">
-              <label class="text-[10px] font-black text-purple-500 uppercase mb-1">Date expiration</label>
+              <label class="text-[11px] font-black text-black uppercase tracking-widest mb-2">Expiration</label>
               <input v-model="editFormData.date_expirer" type="date"
-                     class="p-3 bg-gray-50 rounded-2xl outline-none font-bold" />
+                     class="p-4 bg-white border-2 border-gray-100 rounded-lg outline-none font-black text-black" />
             </div>
           </div>
-
         </div>
 
-        <!-- Boutons modal -->
-        <div class="grid grid-cols-2 gap-4 mt-6">
+        <div class="grid grid-cols-2 gap-4 mt-10">
           <button @click="showEditModal = false"
-                  class="py-4 bg-gray-100 text-gray-600 font-black rounded-2xl hover:bg-gray-200 transition-all">
-            Annuler
+                  class="py-5 bg-white border-2 border-gray-100 text-gray-400 font-black uppercase text-[10px] tracking-widest rounded-lg hover:border-black hover:text-black transition-all">
+            Fermer
           </button>
           <button @click="updateClient" :disabled="isUpdating"
-                  class="py-4 bg-purple-900 text-white font-black rounded-2xl hover:bg-purple-800 transition-all disabled:opacity-50">
-            <span v-if="!isUpdating">
-              <i class="fa-solid fa-floppy-disk mr-2"></i>Enregistrer
-            </span>
+                  class="py-5 bg-black text-white font-black uppercase text-[10px] tracking-widest rounded-lg hover:bg-gray-900 transition-all disabled:opacity-50 shadow-xl">
+            <span v-if="!isUpdating">Mettre à jour</span>
             <i v-else class="fa-solid fa-circle-notch animate-spin text-xl"></i>
           </button>
         </div>
-
       </div>
     </div>
 

@@ -1,47 +1,48 @@
 <template>
   <div class="min-h-screen bg-slate-50">
-    <nav class="bg-purple-900 text-white shadow-xl print:hidden">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="flex items-center justify-between h-20">
-          <div class="flex items-center space-x-3">
-            <div class="bg-white p-2 rounded-lg">
-              <svg class="w-6 h-6 text-purple-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
-              </svg>
-            </div>
-            <span class="text-2xl font-black tracking-tighter uppercase">
-              Ako<span class="text-purple-400">+</span>
+    <nav class="sticky top-0 z-50 bg-[#1a0b2e]/90 backdrop-blur-xl border-b border-white/10 print:hidden">
+      <div class="max-w-[1400px] mx-auto px-6">
+        <div class="flex items-center justify-between h-16">
 
+          <div class="flex items-center group cursor-pointer">
+            <div class="relative">
+            <span class="text-xl font-black tracking-tighter uppercase text-white group-hover:text-purple-200 transition-colors">
+              Ako<span class="bg-white text-black px-1.5 ml-0.5 rounded-sm shadow-[0_0_15px_rgba(255,255,255,0.3)]">Plus</span>
             </span>
+            </div>
           </div>
 
-          <div class="flex space-x-2">
+          <div class="flex items-center space-x-2">
             <router-link
                 to="/"
-                class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 hover:bg-purple-800"
-                active-class="bg-purple-700 shadow-inner"
+                class="nav-link-pro"
+                active-class="nav-active-pro"
             >
-              Accueil
+              <span>Tableau de bord</span>
             </router-link>
-            <router-link
-                to="/new"
-                class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 hover:bg-purple-800"
-                active-class="bg-purple-700 shadow-inner"
-            >
-              Ajouter
-            </router-link>
+
             <router-link
                 to="/listes"
-                class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 hover:bg-purple-800"
-                active-class="bg-purple-700 shadow-inner"
+                class="nav-link-pro"
+                active-class="nav-active-pro"
             >
-              Listes
+              <span>Clients</span>
+            </router-link>
+
+            <div class="h-5 w-[1px] bg-gradient-to-b from-transparent via-white/20 to-transparent mx-3"></div>
+
+            <router-link
+                to="/new"
+                class="nav-link-pro"
+                active-class="nav-active-pro"
+            >
+              <span class="relative z-10">Nouveau Client</span>
+
             </router-link>
           </div>
         </div>
       </div>
     </nav>
-
     <main class="max-w-7xl mx-auto p-6 animate-fade-in">
       <router-view />
     </main>

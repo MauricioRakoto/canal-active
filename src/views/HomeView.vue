@@ -57,157 +57,135 @@ onMounted(fetchData)
 </script>
 
 <template>
-  <div class="max-w-6xl mx-auto p-6">
+  <div class="max-w-7xl mx-auto p-8">
 
-    <!-- HEADER -->
-    <div class="mb-10 flex flex-col md:flex-row justify-between items-end gap-4">
-      <div>
-        <h1 class="text-4xl font-black text-purple-950 italic uppercase tracking-tighter">
+    <div class="mb-12 flex flex-col md:flex-row justify-between items-end gap-6 border-b border-gray-100 pb-8">
+      <div class="mb-2">
+        <h1 style="margin-bottom: 10px" class="text-5xl font-black text-black italic uppercase tracking-tighter mb-3">
           Tableau de Bord
         </h1>
-        <p class="text-purple-600 font-bold mt-1 uppercase text-xs tracking-widest flex items-center">
-          <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
+        <p class="text-black font-bold uppercase text-xs tracking-[0.2em] flex items-center">
+          <span class="w-2.5 h-2.5 bg-green-500 rounded-full mr-3 animate-pulse"></span>
           {{ todayFormatted }}
         </p>
       </div>
 
-      <!-- CARTE TOTAL -->
-      <div class="bg-gradient-to-br from-purple-900 to-purple-800 px-8 py-4 rounded-3xl shadow-xl border-b-4 border-purple-950 flex items-center gap-6">
+      <div class="bg-black px-10 py-6 rounded-2xl shadow-2xl flex items-center gap-8 mb-2">
         <div class="text-left">
-          <label class="text-[10px] font-black text-purple-300 uppercase tracking-widest block">
+          <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest block mb-1">
             Total Clients
           </label>
-          <span class="text-3xl font-black text-white tracking-tighter">
+          <span class="text-4xl font-black text-white tracking-tighter">
             {{ clients.length }}
           </span>
         </div>
-        <div class="bg-white/10 w-12 h-12 rounded-2xl flex items-center justify-center">
-          <i class="fa-solid fa-users text-white text-xl"></i>
+        <div class="bg-white/10 w-14 h-14 rounded-xl flex items-center justify-center">
+          <i class="fa-solid fa-users text-white text-2xl"></i>
         </div>
       </div>
     </div>
 
-    <!-- GRILLE DE STATS -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div style="margin-bottom: 20px" class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
 
-      <!-- Clients du jour -->
-      <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-purple-100 flex items-center gap-4">
-        <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-xl shadow-inner">
+      <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex items-center gap-6 group hover:border-black transition-all">
+        <div class="w-14 h-14 bg-gray-50 text-black rounded-lg flex items-center justify-center text-2xl border border-gray-100">
           <i class="fa-solid fa-user-plus"></i>
         </div>
         <div>
-          <p class="text-2xl font-black text-purple-950">{{ todayClients.length }}</p>
-          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Ajoutés aujourd'hui</p>
+          <p class="text-3xl font-black text-black mb-1">{{ todayClients.length }}</p>
+          <p class="text-[11px] font-black text-gray-400 uppercase tracking-widest">Ajoutés aujourd'hui</p>
         </div>
       </div>
 
-      <!-- Clients actifs -->
-      <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-green-100 flex items-center gap-4">
-        <div class="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center text-xl shadow-inner">
+      <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex items-center gap-6 group hover:border-green-500 transition-all">
+        <div class="w-14 h-14 bg-green-50 text-green-600 rounded-lg flex items-center justify-center text-2xl border border-green-100">
           <i class="fa-solid fa-circle-check"></i>
         </div>
         <div>
-          <p class="text-2xl font-black text-green-700">{{ clientsActifs.length }}</p>
-          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Clients actifs</p>
+          <p class="text-3xl font-black text-black mb-1">{{ clientsActifs.length }}</p>
+          <p class="text-[11px] font-black text-gray-400 uppercase tracking-widest">Clients actifs</p>
         </div>
       </div>
 
-      <!-- Clients expirés -->
-      <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-red-100 flex items-center gap-4">
-        <div class="w-12 h-12 bg-red-100 text-red-500 rounded-xl flex items-center justify-center text-xl shadow-inner">
+      <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex items-center gap-6 group hover:border-red-500 transition-all">
+        <div class="w-14 h-14 bg-red-50 text-red-500 rounded-lg flex items-center justify-center text-2xl border border-red-100">
           <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
         <div>
-          <p class="text-2xl font-black text-red-500">{{ clientsExpires.length }}</p>
-          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Expirés</p>
+          <p class="text-3xl font-black text-black mb-1">{{ clientsExpires.length }}</p>
+          <p class="text-[11px] font-black text-gray-400 uppercase tracking-widest">Expirés</p>
         </div>
       </div>
 
     </div>
 
-    <!-- LOADING -->
-    <div v-if="isLoading" class="flex justify-center items-center py-24">
-      <div class="w-10 h-10 border-4 border-purple-200 border-t-purple-700 rounded-full animate-spin"></div>
+    <div v-if="isLoading" class="flex justify-center items-center py-32">
+      <div class="w-12 h-12 border-[3px] border-gray-100 border-t-black rounded-full animate-spin"></div>
     </div>
 
-    <!-- TABLEAU -->
-    <div v-else class="bg-white rounded-[2.5rem] shadow-2xl border border-purple-50 overflow-hidden">
-      <div class="p-6 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
-        <h3 class="font-black text-purple-900 uppercase text-sm tracking-widest flex items-center gap-2">
-          <i class="fa-solid fa-list-check text-purple-500"></i>
+    <div v-else class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="p-8 border-b border-gray-100 flex justify-between items-center bg-white">
+        <h3 class="font-black text-black uppercase text-sm tracking-[0.2em] flex items-center gap-3">
+          <span class="w-1 h-5 bg-black"></span>
           Liste des clients
         </h3>
-        <router-link
-            to="/listes"
-            class="text-xs font-bold text-purple-500 hover:text-purple-800 transition-colors uppercase tracking-widest"
-        >
-          Voir tout →
+        <router-link to="/listes"
+                     class="text-[10px] font-black text-gray-400 hover:text-black transition-colors uppercase tracking-widest border-b-2 border-transparent hover:border-black pb-1">
+          Voir tout l'annuaire →
         </router-link>
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-          <tr class="bg-purple-950 text-white text-[10px] font-black uppercase tracking-[0.2em]">
-            <th class="p-5">Client</th>
-            <th class="p-5">Téléphone</th>
-            <th class="p-5">Type</th>
-            <th class="p-5">Période</th>
-            <th class="p-5">Statut</th>
+          <tr class="bg-black text-white text-[10px] font-black uppercase tracking-[0.2em]">
+            <th class="px-8 py-6">Client</th>
+            <th class="px-8 py-6">Coordonnées</th>
+            <th class="px-8 py-6">Offre</th>
+            <th class="px-8 py-6">Validité</th>
+            <th class="px-8 py-6 text-right">Statut</th>
           </tr>
           </thead>
 
-          <!-- DONNÉES -->
-          <tbody v-if="clients.length > 0">
-          <tr
-              v-for="item in clients.slice(0, 10)"
-              :key="item.client_id"
-              class="border-b border-gray-50 hover:bg-purple-50/50 transition-colors"
-          >
-            <!-- Client -->
-            <td class="p-5">
-              <div class="font-black text-purple-950 uppercase text-sm">
+          <tbody v-if="clients.length > 0" class="divide-y divide-gray-50">
+          <tr v-for="item in clients.slice(0, 10)" :key="item.client_id"
+              class="hover:bg-gray-50/80 transition-colors group">
+
+            <td class="px-8 py-6">
+              <div class="font-black text-black uppercase text-[15px] mb-0.5">
                 {{ item.nom_client }} {{ item.prenom_client }}
               </div>
+              <div class="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">ID: #{{ item.client_id }}</div>
             </td>
 
-            <!-- Téléphone -->
-            <td class="p-5">
-              <div class="text-xs font-bold text-purple-400">{{ item.tel || '---' }}</div>
+            <td class="px-8 py-6">
+              <div class="text-sm font-bold text-black mb-1">{{ item.tel || '---' }}</div>
+              <div class="text-[10px] text-gray-400 uppercase font-black">Téléphone</div>
             </td>
 
-            <!-- Type -->
-            <td class="p-5">
-                <span class="px-3 py-1 bg-purple-50 text-purple-600 rounded-lg text-[10px] font-black uppercase border border-purple-100">
+            <td class="px-8 py-6">
+                <span class="px-3 py-1.5 bg-black text-white rounded-sm text-[10px] font-black uppercase tracking-widest">
                   {{ item.type || '---' }}
                 </span>
             </td>
 
-            <!-- Période before → after -->
-            <td class="p-5">
-              <div class="flex items-center gap-2">
-                  <span class="text-[10px] text-gray-400 font-bold line-through">
-                    {{ item.before || '---' }}
-                  </span>
-                <i class="fa-solid fa-arrow-right text-[10px] text-purple-300"></i>
-                <span class="text-sm font-black text-purple-800 uppercase">
+            <td class="px-8 py-6">
+              <div class="flex items-center gap-3 mb-1">
+                <span class="text-sm font-black text-black uppercase">
                     {{ item.after || '---' }}
-                  </span>
+                </span>
               </div>
+              <div class="text-[10px] text-gray-400 uppercase font-black tracking-tighter italic">Date d'échéance</div>
             </td>
 
-            <!-- Statut expiration -->
-            <td class="p-5">
+            <td class="px-8 py-6 text-right">
                 <span
                     v-if="item.date_expirer && item.date_expirer >= new Date().toISOString().split('T')[0]"
-                    class="px-3 py-1 bg-green-50 text-green-600 rounded-lg text-[10px] font-black uppercase border border-green-100"
-                >
+                    class="inline-block px-4 py-1 border-2 border-black text-black text-[10px] font-black uppercase tracking-widest">
                   Actif
                 </span>
-              <span
-                  v-else
-                  class="px-3 py-1 bg-red-50 text-red-500 rounded-lg text-[10px] font-black uppercase border border-red-100"
-              >
+              <span v-else
+                    class="inline-block px-4 py-1 border-2 border-red-500 text-red-500 text-[10px] font-black uppercase tracking-widest">
                   Expiré
                 </span>
             </td>
@@ -215,15 +193,12 @@ onMounted(fetchData)
           </tr>
           </tbody>
 
-          <!-- ÉTAT VIDE -->
           <tbody v-else>
           <tr>
-            <td colspan="5" class="p-24 text-center">
-              <div class="flex flex-col items-center opacity-20">
-                <i class="fa-solid fa-box-open text-6xl mb-4 text-purple-900"></i>
-                <p class="font-black uppercase tracking-widest text-xs">
-                  Aucun client enregistré
-                </p>
+            <td colspan="5" class="p-32 text-center">
+              <div class="flex flex-col items-center">
+                <i class="fa-solid fa-fingerprint text-5xl mb-6 text-black opacity-10"></i>
+                <p class="font-black uppercase tracking-[0.3em] text-[10px] text-gray-400">Base de données vide</p>
               </div>
             </td>
           </tr>

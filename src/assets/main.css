@@ -23,16 +23,9 @@ a,
 }
 
 @media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+
+
 }
 
 @theme {
@@ -43,4 +36,40 @@ a,
 
 button {
   cursor: pointer;
+}
+
+
+   /* @reference "./assets/main.css";  <-- Décommentez si vous utilisez Tailwind v4 */
+
+ .nav-link-pro {
+   @apply relative px-4 py-2 text-[11px] uppercase font-bold tracking-[0.15em] text-purple-200/60 transition-all duration-300 hover:text-white;
+ }
+
+/* Style spécifique pour le texte du lien */
+.nav-link-pro span {
+  @apply relative z-10;
+}
+
+/* Animation de la barre sous les liens au survol */
+.nav-link-pro::after {
+  content: '';
+  @apply absolute bottom-0 left-4 right-4 h-[2px] bg-purple-400 scale-x-0 origin-right transition-transform duration-300 ease-out;
+}
+
+.nav-link-pro:hover::after {
+  @apply scale-x-100 origin-left;
+}
+
+/* État Actif : Plus lumineux avec une barre fixe */
+.nav-active-pro {
+  @apply text-white bg-white/5 rounded-md shadow-inner;
+}
+
+.nav-active-pro::after {
+  @apply scale-x-100 bg-white;
+}
+
+/* Effet de lueur subtile sur le bouton au hover */
+.router-link-active.bg-purple-600 {
+  @apply ring-2 ring-purple-400 ring-offset-2 ring-offset-[#1a0b2e];
 }
